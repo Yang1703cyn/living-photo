@@ -2,69 +2,187 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<title>living-photo: one night photo, its lights coming back on</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>living-photo — one photo, brought to life</title>
-<meta name="description" content="Turn one still photo into a living 2.5D night scene: depth parallax, lights that switch on, real bokeh. One WebGL2 file. A Claude / agent skill.">
-<meta property="og:title" content="living-photo — one photo, brought to life">
-<meta property="og:description" content="Depth parallax, lights that switch on block by block, real bokeh. One command, one WebGL2 file.">
-<meta property="og:image" content="https://yang1703cyn.github.io/living-photo/media/still-chain-bridge.jpg">
+<meta name="description" content="Turn one photo of a town at night into a living scene: the lights switch on block by block, the camera drifts in depth, and a tap racks the focus. A Claude skill and a 22 KB WebGL2 player.">
+<meta property="og:title" content="living-photo">
+<meta property="og:description" content="One night photo. Its lights go out, then come back on while you watch.">
+<meta property="og:image" content="https://yang1703cyn.github.io/living-photo/media/social.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#05070f">
+<meta name="theme-color" content="#090b1a">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23090b1a'/><circle cx='16' cy='16' r='10' fill='%23ffb454' opacity='.35'/><circle cx='16' cy='16' r='5' fill='%23fff1cf'/></svg>">
 <style>
-  :root { color-scheme: dark; --ink: #fff6e6; --dim: rgba(255, 246, 230, .62); --line: rgba(255, 236, 200, .16); }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; background: #05070f; color: var(--ink); font: 400 16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
-  a { color: #ffd58a; }
-  .hero { position: relative; height: 100svh; min-height: 520px; }
-  .hero > [data-living-photo] { position: absolute; inset: 0; }
-  .over { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 6vw 9vh; pointer-events: none;
-          background: linear-gradient(to top, rgba(5,7,15,.78), rgba(5,7,15,0)); }
-  h1 { margin: 0; font-size: clamp(40px, 7vw, 92px); line-height: 1; letter-spacing: -.02em; font-weight: 650; text-shadow: 0 2px 30px rgba(0,0,0,.5); }
-  .tag { margin: 14px 0 0; max-width: 40em; font-size: clamp(16px, 1.6vw, 20px); color: var(--dim); }
-  .hint { margin-top: 18px; font-size: 13px; letter-spacing: .04em; color: rgba(255,246,230,.5); }
-  main { max-width: 1120px; margin: 0 auto; padding: 72px 6vw 96px; }
-  h2 { font-size: 22px; margin: 0 0 18px; font-weight: 600; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
-  .card { display: block; position: relative; aspect-ratio: 16 / 10; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #0b0e1a; }
-  .card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s cubic-bezier(.2,.6,.2,1); }
-  .card:hover img { transform: scale(1.04); }
-  .card span { position: absolute; left: 12px; bottom: 10px; font-size: 14px; color: var(--ink); text-shadow: 0 1px 10px rgba(0,0,0,.8); }
-  pre { margin: 0 0 40px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: #0b0e1a; overflow-x: auto; font: 14px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; color: #f3e7cf; }
-  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin: 0 0 56px; }
-  .cols p { margin: 6px 0 0; color: var(--dim); font-size: 15px; }
-  footer { border-top: 1px solid var(--line); padding: 28px 6vw 40px; color: var(--dim); font-size: 13px; text-align: center; }
+@font-face { font-family: "Instrument Sans"; src: url(media/instrument-sans.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+:root { color-scheme: dark; --night: #090b1a; --moon: #aab3d6; --paper: #f8edd8; --lamp: #ffb454; --ink: #2a1405; }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--night); color: var(--paper); font: 17px/1.55 "Instrument Sans", "PingFang SC", "Noto Sans SC", system-ui, sans-serif; overflow-x: clip; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--lamp); outline-offset: 3px; }
+h1, h2 { margin: 0; font-weight: 600; letter-spacing: -.025em; line-height: 1.04; text-wrap: balance; }
+h2 { font-size: clamp(34px, 5vw, 64px); }
+.gone { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+button, .go { font: inherit; font-weight: 600; min-height: 48px; padding: 10px 22px; border-radius: 99px; border: 0; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+.go { background: var(--lamp); color: var(--ink); }
+.go:hover { background: #ffc878; }
+.quiet { background: rgba(9, 11, 26, .55); color: var(--paper); box-shadow: inset 0 0 0 1px rgba(248, 237, 216, .35); }
+.quiet:hover { background: rgba(9, 11, 26, .85); }
+
+.hero { position: relative; height: 100vh; height: 100svh; min-height: 520px; background: var(--night) url(hero/sm-base.jpg) center 40% / cover; }
+#scene { position: absolute; inset: 0; }
+.say { position: absolute; inset: auto 0 0; padding: 22vh max(5vw, 18px) max(34px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(7, 8, 20, .8) 80%); pointer-events: none; display: flex; flex-wrap: wrap; gap: 22px 48px; align-items: end; justify-content: space-between; }
+.say p { margin: 0; font-size: clamp(22px, 2.7vw, 36px); line-height: 1.16; letter-spacing: -.015em; max-width: 21em; text-wrap: balance; }
+.acts { display: flex; flex-wrap: wrap; gap: 10px; pointer-events: auto; }
+.nolights h1 { position: absolute; top: 12vh; left: 0; right: 0; text-align: center; font-size: 12vw; width: auto; height: auto; clip-path: none; text-shadow: 0 0 60px #ff9a3c; }
+
+.apart { padding: clamp(80px, 11vw, 168px) max(5vw, 18px); }
+.apart h2 { max-width: 13em; margin-bottom: clamp(32px, 4vw, 60px); }
+.row { display: flex; gap: 8px; height: clamp(300px, 46vw, 620px); }
+.row button { flex: 1; padding: 0; border-radius: 4px; background-size: cover; background-position: 64% 50%; transition: flex-grow .7s cubic-bezier(.2, .7, .2, 1); }
+.row button[aria-pressed=true] { flex-grow: 7; cursor: default; }
+.word { display: grid; margin-top: 24px; min-height: 5.2em; }
+.word p { grid-area: 1/1; margin: 0; opacity: 0; transition: opacity .35s; max-width: 46em; color: var(--moon); }
+.word b { display: block; color: var(--paper); font-size: clamp(22px, 2.2vw, 30px); font-weight: 600; letter-spacing: -.015em; }
+.word p.on { opacity: 1; }
+
+@property --r { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+.town { display: grid; gap: 6px; grid-template-columns: repeat(12, 1fr); grid-auto-rows: clamp(120px, 17vw, 290px); }
+.town h2 { grid-column: 1 / 6; padding: 10px 24px 30px max(5vw, 18px); align-self: end; }
+.town a { position: relative; overflow: hidden; background: #0d1024; }
+.town a:nth-of-type(1) { grid-column: 6 / 13; grid-row: span 2; }
+.town a:nth-of-type(2) { grid-column: 1 / 6; grid-row: span 3; }
+.town a:nth-of-type(3) { grid-column: 6 / 13; grid-row: span 2; }
+.town a:nth-of-type(4) { grid-column: 1 / 8; grid-row: span 2; }
+.town a:nth-of-type(5) { grid-column: 8 / 13; grid-row: span 2; }
+.town img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--at); }
+.town img:first-child { filter: brightness(1.5); }
+.town img + img { --r: 0%; mask-image: radial-gradient(circle farthest-corner at var(--at), #000 calc(var(--r) - 45%), transparent var(--r)); transition: --r 2.4s cubic-bezier(.35, .1, .3, 1); }
+.town a:is(:hover, :focus-visible, .lit) img + img { --r: 150%; }
+.town a:focus-visible { outline-offset: -6px; }
+.town span { position: absolute; left: 18px; bottom: 14px; font-weight: 600; font-size: 18px; text-shadow: 0 1px 3px #000, 0 0 24px #000; }
+
+.yours { background: var(--lamp); color: var(--ink); padding: clamp(72px, 10vw, 150px) max(5vw, 18px); margin-top: clamp(80px, 11vw, 168px); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px 6vw; }
+.yours p { margin: 18px 0 0; font-size: 19px; max-width: 26em; }
+.yours li { margin: 0 0 22px; }
+.yours ul { list-style: none; padding: 0; margin: 0; }
+.yours li > b { display: block; font-weight: 600; margin-bottom: 6px; }
+.cmd { display: flex; background: var(--ink); color: #ffe9c4; border-radius: 6px; }
+.cmd code { flex: 1; overflow-x: auto; white-space: pre; padding: 15px 18px; font: 15px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.cmd button { flex: none; border-radius: 0 6px 6px 0; background: none; color: var(--lamp); padding: 0 18px; }
+.yours :focus-visible { outline-color: var(--ink); }
+.cmd button:focus-visible { outline-color: #fff; outline-offset: -4px; }
+footer { padding: 44px max(5vw, 18px) max(56px, env(safe-area-inset-bottom)); color: var(--moon); font-size: 15px; display: flex; flex-wrap: wrap; gap: 10px 40px; justify-content: space-between; }
+[lang=zh-CN] h1, [lang=zh-CN] h2, [lang=zh-CN] .say p { letter-spacing: 0; line-height: 1.2; }
+
+@media (max-width: 720px) {
+  .row { gap: 4px; height: 110vw; } .row button[aria-pressed=true] { flex-grow: 9; }
+  .word { min-height: 8em; }
+  .town { grid-auto-rows: 37vw; gap: 4px; }
+  .town h2 { grid-column: 1 / -1; align-self: center; }
+  .town a:nth-of-type(n) { grid-column: 1 / -1; }
+  .town a:nth-of-type(n+2):nth-of-type(3n+2) { grid-row: span 3; }
+  .yours { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } .town img + img { mask-image: none; } }
 </style>
 </head>
 <body>
-  <section class="hero">
-    <div data-living-photo="chain-bridge/" data-alt="The Chain Bridge in Budapest at night, its lights switching on"></div>
-    <div class="over">
-      <h1>living-photo</h1>
-      <p class="tag">One photo in, a living 2.5D scene out. Real depth parallax, the town's lights switching on block by block, optical bokeh when you tap. One command, one WebGL2 file, no GPU, no API keys.</p>
-      <p class="hint">Move the mouse or tilt your phone · tap anywhere to focus there</p>
+<header class="hero">
+  <div id="scene"></div>
+  <h1 class="gone">living photo</h1>
+  <div class="say">
+    <p data-zh="一张夜景照片。它的灯先熄灭，再当着你的面亮回来。">One night photo. Its lights go out, then come back on while you watch.</p>
+    <div class="acts">
+      <a class="go" href="https://github.com/Yang1703cyn/living-photo" data-zh="在 GitHub 上获取">Get it on GitHub</a>
+      <button class="quiet" id="lights" aria-pressed="true" data-zh="灯">Lights</button>
+      <button class="quiet" id="snow" aria-pressed="false" data-zh="雪">Snow</button>
+      <button class="quiet" id="lang" lang="zh-CN">中文</button>
     </div>
+  </div>
+</header>
+<main>
+  <section class="apart">
+    <h2 data-zh="一条命令，把照片拆成五层">One command takes the photo apart</h2>
+    <div class="row" id="row"></div>
+    <div class="word" id="word" aria-live="polite"></div>
   </section>
-  <main>
-    <h2>Try the other examples</h2>
-    <div class="grid">
-      <a class="card" href="place-royale/"><img src="media/still-place-royale.jpg" alt="Place Royale, Québec" loading="lazy"><span>Place Royale · Québec</span></a>
-      <a class="card" href="petit-champlain/"><img src="media/still-petit-champlain.jpg" alt="Petit Champlain street, Québec" loading="lazy"><span>Petit Champlain · Québec</span></a>
-      <a class="card" href="port-royal-christmas/"><img src="media/still-port-royal-christmas.jpg" alt="A Christmas tree covered in lights in front of a hotel entrance" loading="lazy"><span>Christmas tree · Québec</span></a>
-      <a class="card" href="frontenac-christmas/"><img src="media/still-frontenac-christmas.jpg" alt="Château Frontenac lit red and green for Christmas" loading="lazy"><span>Château Frontenac · Québec (portrait)</span></a>
-      <a class="card" href="chain-bridge/"><img src="media/still-chain-bridge.jpg" alt="Chain Bridge, Budapest" loading="lazy"><span>Chain Bridge · Budapest</span></a>
+  <section class="town" id="town">
+    <h2 data-zh="经过一条街，灯就亮了">Walk past, and the lights come on</h2>
+  </section>
+  <section class="yours">
+    <div>
+      <h2 data-zh="点亮你自己的照片">Light your own photo</h2>
+      <p data-zh="装好后对 Claude 说：“把这张照片做成会亮灯的夜景，加点雪。”也可以不用 Claude，直接跑脚本。">Install it, then tell Claude: “Make this photo come alive, with snow.” Or run the script yourself. It needs no GPU and no API key.</p>
     </div>
-    <h2 style="margin-top:64px">Make your own</h2>
-    <pre>uv run skills/living-photo/scripts/build.py your-photo.jpg -o out
-python3 -m http.server -d out 8000        # open http://localhost:8000</pre>
-    <div class="cols">
-      <div><strong>Lights that switch on</strong><p>Finds every window, lamp and light string, computes the same scene with the lights off, and lights it back up block by block, starting at the subject.</p></div>
-      <div><strong>Real depth</strong><p>A depth model gives every pixel a distance. The camera moves through the photo, not over it, with pointer, gyro and an idle drift.</p></div>
-      <div><strong>Optical bokeh</strong><p>Tap to rack focus and push in: lights out of focus open into aperture discs, like a fast lens.</p></div>
-      <div><strong>Light to ship</strong><p>0.6–1.4 MB on phones, 1–3 ms per frame on an M5 laptop, an &lt;img&gt; fallback, keyboard and reduced-motion aware.</p></div>
-    </div>
-    <p style="text-align:center"><a href="https://github.com/Yang1703cyn/living-photo">github.com/Yang1703cyn/living-photo</a> — MIT · works as a Claude Code skill or plugin</p>
-  </main>
-  <footer>Photos: CC0 1.0 by Wilfredo Rodríguez (Wikimedia Commons) — see <a href="https://github.com/Yang1703cyn/living-photo/blob/main/examples/photos/CREDITS.md">credits</a>. Depth: Depth Anything V2 Small (Apache-2.0).</footer>
-  <script type="module" src="chain-bridge/living-photo.js"></script>
+    <ul>
+      <li><b data-zh="装成 skill">Install the skill</b><div class="cmd"><code>npx skills add Yang1703cyn/living-photo</code><button data-zh="复制">Copy</button></div></li>
+      <li><b data-zh="或者自己生成一个场景（在下载的仓库里运行）">Or build a scene yourself, from a clone of the repository</b><div class="cmd"><code>uv run skills/living-photo/scripts/build.py photo.jpg -o out</code><button data-zh="复制">Copy</button></div></li>
+      <li><b data-zh="放进你的网页">Put it on your page</b><div class="cmd"><code>&lt;div data-living-photo="out/" style="height:100vh"&gt;&lt;/div&gt;
+&lt;script type="module" src="out/living-photo.js"&gt;&lt;/script&gt;</code><button data-zh="复制">Copy</button></div></li>
+    </ul>
+  </section>
+</main>
+<footer>
+  <span data-zh="照片：Wilfredo Rodríguez，CC0。首屏上方的夜空是补画的，用来挂灯字。">Photos by Wilfredo Rodríguez, CC0. The sky above the bridge was extended to make room for the lettering.</span>
+  <span><a href="https://github.com/Yang1703cyn/living-photo/blob/main/examples/photos/CREDITS.md" data-zh="照片出处">Photo credits</a>, <a href="https://github.com/DepthAnything/Depth-Anything-V2">Depth Anything V2 Small</a> (Apache-2.0)</span>
+</footer>
+<script type="module">
+import { LivingPhoto } from './chain-bridge/living-photo.js';
+import { TitleLights } from './title-lights.js';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let zh = new URLSearchParams(location.search).get('lang') === 'zh';
+
+// the layers of one real scene (docs/place-royale), exactly as build.py computed them
+const LAYERS = [
+  ['photo.jpg', 'Your photo', 'Any night or blue-hour shot with lights in it. A phone photo is fine.', '你的照片', '夜景或蓝调时刻，画面里有灯就行，手机拍的也可以。'],
+  ['depth.jpg', 'How far away everything is', 'A depth model gives every pixel a distance, so the camera moves through the photo, not over it.', '每一点有多远', '深度模型给每个像素一个距离，镜头才能走进照片，而不是在照片上平移。'],
+  ['dark.jpg', 'The same place, lights off', 'Windows dark, lamps out, only the moon on the stone. Shown brighter here than in the scene.', '同一个地方，灯全熄了', '窗户暗了，路灯灭了，石墙上只剩月光。这里比实际场景调亮了一些。'],
+  ['order.jpg', 'Who lights up first', 'Pale parts light up first, dark violet last: near the subject, then building by building.', '谁先亮起来', '浅色的先亮，深紫的最后亮：从主体附近开始，一栋接一栋。'],
+  ['lights.webp', 'Every lamp it found', 'Each one pops on by itself, and opens into a disc when it is out of focus.', '它找到的每一盏灯', '每一盏都单独亮起，失焦时会化成光斑。'],
+];
+const row = $('#row'), word = $('#word');
+LAYERS.forEach(([f], i) => {
+  const b = document.createElement('button'), p = document.createElement('p');
+  b.style.backgroundImage = f === 'lights.webp' ? `url(media/layers/${f}),linear-gradient(rgba(6,9,26,.7),rgba(6,9,26,.7)),url(media/layers/dark.jpg)` : `url(media/layers/${f})`;
+  b.onclick = () => pick(i); b.onpointerenter = (e) => e.pointerType === 'mouse' && pick(i);
+  p.append(document.createElement('b'), ''); row.append(b); word.append(p);
+});
+function pick(i) { [...row.children].forEach((b, j) => { b.setAttribute('aria-pressed', i === j); const p = word.children[j]; p.classList.toggle('on', i === j); p.setAttribute('aria-hidden', i !== j); }); }
+pick(0);
+
+const TOWN = [['place-royale', '24% 67%', 'Place Royale, Québec', '魁北克，皇家广场'], ['port-royal-christmas', '30% 50%', 'Christmas tree, Québec', '魁北克，圣诞树'], ['petit-champlain', '31% 50%', 'Petit Champlain, Québec', '魁北克，小尚普兰街'], ['chain-bridge', '37% 57%', 'Chain Bridge, Budapest', '布达佩斯，链子桥'], ['frontenac-christmas', '53% 47%', 'Château Frontenac, Québec', '魁北克，芳堤娜城堡']];
+for (const [dir, at, name] of TOWN) {
+  const a = document.createElement('a'); a.href = dir + '/'; a.style.setProperty('--at', at);
+  for (const k of ['base', 'photo']) { const im = new Image(); im.loading = 'lazy'; im.src = `${dir}/sm-${k}.jpg`; im.alt = k === 'photo' ? name : ''; a.append(im); }
+  a.append(document.createElement('span')); $('#town').append(a);
+}
+// the lights come on as a window scrolls into view, and go out behind you
+const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('lit', e.intersectionRatio > 0.3)), { threshold: [0, 0.31] });
+$$('.town a').forEach((a) => io.observe(a));
+
+$$('[data-zh]').forEach((e) => { e.dataset.en = e.textContent; });
+function speak() {
+  document.documentElement.lang = zh ? 'zh-CN' : 'en';
+  $$('[data-zh]').forEach((e) => { e.textContent = zh ? e.dataset.zh : e.dataset.en; });
+  $('#lang').textContent = zh ? 'English' : '中文'; $('#lang').lang = zh ? 'en' : 'zh-CN';
+  LAYERS.forEach((l, i) => { const p = word.children[i], o = zh ? 3 : 1; p.firstChild.textContent = l[o]; p.lastChild.textContent = l[o + 1]; row.children[i].setAttribute('aria-label', l[o]); });
+  $$('.town a span').forEach((s, i) => { s.textContent = TOWN[i][zh ? 3 : 2]; });
+}
+speak(); $('#lang').onclick = () => { zh = !zh; speak(); };
+$$('.cmd button').forEach((b) => { b.onclick = async () => {
+  try { await navigator.clipboard.writeText(b.previousElementSibling.textContent); b.textContent = zh ? '已复制' : 'Copied'; }
+  catch { getSelection().selectAllChildren(b.previousElementSibling); b.textContent = zh ? '已选中' : 'Selected'; }
+  setTimeout(() => { b.textContent = zh ? b.dataset.zh : b.dataset.en; }, 1600);
+}; });
+
+// last: the scene (everything above works without it)
+const lp = await LivingPhoto.create($('#scene'), { src: 'hero/', alt: 'The Chain Bridge in Budapest at night. Its lights switch on, and “living photo” is written in lights in the sky', ignite: { delay: 0.8, duration: 4 } });
+let lit = true, snow = false;
+if (lp.gl) { const tall = innerWidth < innerHeight; new TitleLights(lp, { width: tall ? 0.86 : 0.6, top: tall ? 0.12 : 0.08 }).follow(); } else { $('.hero').classList.add('nolights'); $('#snow').hidden = true; }
+$('#lights').onclick = (e) => { lit = !lit; lit ? lp.ignite({ delay: 0 }) : lp.extinguish(); e.currentTarget.setAttribute('aria-pressed', lit); };
+$('#snow').onclick = (e) => { snow = !snow; lp.setWeather(snow ? 'snow' : 'none'); e.currentTarget.setAttribute('aria-pressed', snow); };
+if (quiet) lp.ignite({ delay: 0, duration: 0.6, flash: 0 });
+</script>
 </body>
 </html>

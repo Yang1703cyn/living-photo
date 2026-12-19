@@ -16,3 +16,9 @@ whose subject is the architecture and its lights, with no murals, posters or pai
 | `chain-bridge.jpg` | [Széchenyi Chain Bridge in Budapest at night](https://commons.wikimedia.org/wiki/File:Sz%C3%A9chenyi_Chain_Bridge_in_Budapest_at_night.jpg) | Wilfredo Rodríguez (Wilfredor) |
 | `frontenac-christmas.jpg` | [Château Frontenac lit in red and green for Christmas, from rue du Fort, Quebec City](https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_Frontenac_lit_in_red_and_green_for_Christmas,_from_rue_du_Fort,_Quebec_City.jpg) | Wilfredo Rodríguez (Wilfredor) |
 | `port-royal-christmas.jpg` | [Christmas tree at the entrance of the Hôtel Port-Royal, rue Saint-Pierre, Quebec City](https://commons.wikimedia.org/wiki/File:Christmas_tree_at_the_entrance_of_the_H%C3%B4tel_Port-Royal,_rue_Saint-Pierre,_Quebec_City.jpg) | Wilfredo Rodríguez (Wilfredor) |
+
+The film at the top of the README and the first screen of the demo page use `chain-bridge.jpg` with the
+night sky continued upwards by 420 px, to make room for the title. The title itself is not in the
+photo: `docs/title-lights.js` draws it, light by light, with the player's camera. Its letter shapes are
+based on the typeface Sacramento (Astigmatic, SIL Open Font License). The demo page is set in
+Instrument Sans (The Instrument Sans Project Authors, SIL Open Font License).

@@ -223,9 +223,10 @@ async function timeline(name, viewport, mobile) {
   const shot0 = await page.screenshot(), sharp0 = await sharpness(page, shot0, at[0], at[1]);
   await page.evaluate(() => { __lp.play(); });
   const vp = page.viewportSize();
-  const evs = page.evaluate(() => new Promise((r) => __lp.addEventListener('push', () => r(true), { once: true })));
+  // listen first, then click: a click can overtake a script that is still on its way to a slow page
+  await page.evaluate(() => { window.__pushed = false; __lp.addEventListener('push', () => { window.__pushed = true; }, { once: true }); });
   await page.mouse.click(vp.width * at[0], vp.height * at[1]);
-  const pushed = await Promise.race([evs, new Promise((r) => setTimeout(() => r(false), PATIENCE))]);
+  const pushed = await page.waitForFunction(() => window.__pushed, null, { timeout: PATIENCE }).then(() => true, () => false);
   await page.waitForTimeout(3800);
   await page.evaluate(() => __lp.pause());
   const shot1 = await page.screenshot();

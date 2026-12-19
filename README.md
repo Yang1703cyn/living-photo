@@ -1,148 +1,165 @@
-<div align="center">
+<h1 align="center"><a href="https://yang1703cyn.github.io/living-photo/"><img src="docs/media/hero.webp" width="100%" alt="living photo, written in lights over the Chain Bridge in Budapest. The city lights up, then the camera pushes in and the far lights melt into bokeh"></a></h1>
 
-# living-photo
+<h3 align="center">Give it one photo of a town at night.<br>It turns the lights off, then lets them come back on while you watch.</h3>
 
-**One photo in. A living 2.5D night scene out.**
+<p align="center">
+<a href="https://yang1703cyn.github.io/living-photo/"><img src="docs/media/button-demo.png" height="46" alt="Open the live demo"></a>&nbsp;
+<a href="#light-your-own-photo"><img src="docs/media/button-install.png" height="46" alt="Install the skill"></a>&nbsp;
+<a href="README.zh-CN.md"><img src="docs/media/button-zh.png" height="46" alt="中文说明"></a>
+</p>
 
-Real depth parallax · the town's lights switching on block by block · optical bokeh on tap · snow  
-One command, one dependency-free WebGL2 file, no GPU, no API keys.
+<br>
 
-[![MIT](https://img.shields.io/badge/license-MIT-e8c27a)](LICENSE) [![Claude Code skill](https://img.shields.io/badge/Claude%20Code-skill%20%2B%20plugin-d97757)](#use-it-as-a-skill-claude-code-and-other-agents) [![CI](https://github.com/Yang1703cyn/living-photo/actions/workflows/ci.yml/badge.svg)](https://github.com/Yang1703cyn/living-photo/actions/workflows/ci.yml) ![zero dependencies](https://img.shields.io/badge/player-0%20deps%20%C2%B7%2022%20KB%20gz-7aa2e8)
+A Claude skill and a 22 KB WebGL2 player. You get a real scene on your page, not a video: the camera drifts through the photo in depth, follows the pointer or the tilt of a phone, and racks focus wherever you tap. It needs no GPU to build, no API key, and the player has no dependencies.
 
-[**Live demo**](https://yang1703cyn.github.io/living-photo/) · [中文说明](README.zh-CN.md) · [How it works](skills/living-photo/references/how-it-works.md)
+<br>
 
-<img src="docs/media/hero.webp" width="960" alt="A still photo of the Chain Bridge in Budapest comes alive: the lights switch on, the camera drifts in depth, then pushes in with bokeh">
+## One command takes the photo apart
 
-</div>
+<img src="docs/media/layers.webp" width="100%" alt="One photo splits into five panels: your photo, how far away everything is, the lights off, who lights first, every lamp">
 
-## What it does
+From a single JPEG, it works out how far away everything is, what the place looks like with the lights off, which block should light up first, and where every lamp is. The player puts the layers back together, sixty times a second.
 
-<table>
-<tr>
-<td width="33%"><img src="docs/media/step-photo.jpg" alt="The input photo"><br><sub><b>1 · Your photo.</b> Any night or blue-hour shot with lights in it.</sub></td>
-<td width="33%"><img src="docs/media/step-base.jpg" alt="The generated lights-off version"><br><sub><b>2 · Lights off,</b> generated: dark windows, lamps out, moonlit stone, a clean sky.</sub></td>
-<td width="33%"><img src="docs/media/step-push.jpg" alt="Tap to focus: push-in with bokeh"><br><sub><b>3 · Alive.</b> The lights come back block by block; tap to rack focus and push in.</sub></td>
-</tr>
-</table>
+<br>
 
-- **Lights that switch on.** It finds every window, lamp and light string, builds the same scene with
-  the lights off, and lights it back up near the subject first, building by building. A bulb pops; a
-  wall washes in.
-- **Real depth.** Depth Anything V2 gives every pixel a distance, so the camera moves *through* the photo:
-  a crane-down intro, pointer and gyro parallax, an idle drift. On a phone held upright, it frames
-  a column that always contains the subject, and among those the one with the most light.
-- **Optical bokeh.** Tap anywhere: focus racks to that depth and the camera pushes in. Lights out of focus
-  open into aperture discs.
-- **Built to ship.**
-  - It downloads one resolution tier sized to the screen: 0.6–1.4 MB on phones for the examples (the player itself is 22 KB gzipped).
-  - A frame costs 1–3 ms of CPU+GPU on an Apple M5 laptop (measured by `verify.mjs`, which waits for the GPU; run it on your own hardware).
-  - It pauses off-screen and recovers from GPU context loss.
-  - It respects `prefers-reduced-motion`: everything holds still and the loop sleeps.
-  - It is keyboard-accessible.
-  - Without WebGL2, it falls back to an `<img>` crossfade.
+## Five photos, the same command, nothing tuned
 
-## Use it as a skill (Claude Code and other agents)
+<p align="center">
+<a href="https://yang1703cyn.github.io/living-photo/place-royale/"><img src="docs/media/film-place-royale.webp" width="49.6%" alt="Place Royale, Québec: the square lights up, then the camera pushes in on the houses"></a>
+<a href="https://yang1703cyn.github.io/living-photo/petit-champlain/"><img src="docs/media/film-petit-champlain.webp" width="49.6%" alt="Petit Champlain, Québec: a stone street lights up and the far lamps turn into bokeh"></a>
+<a href="https://yang1703cyn.github.io/living-photo/port-royal-christmas/?weather=snow"><img src="docs/media/film-port-royal-christmas.webp" width="32.9%" alt="A Christmas tree at a hotel door lights up in falling snow"></a>
+<a href="https://yang1703cyn.github.io/living-photo/frontenac-christmas/"><img src="docs/media/film-frontenac-christmas.webp" width="32.9%" alt="Château Frontenac lights up in red and green"></a>
+<a href="https://yang1703cyn.github.io/living-photo/chain-bridge/?weather=snow"><img src="docs/media/film-chain-bridge.webp" width="32.9%" alt="The Chain Bridge in Budapest, framed for a phone, in falling snow"></a>
+</p>
 
-**Claude Code plugin**
+<p align="center">Click any of them to walk into the live scene. Snow is one option. On a phone, the frame finds the subject by itself.</p>
+
+<br>
+
+## Light your own photo
+
+Install the skill, in Claude Code or any agent that reads skills:
+
+```bash
+npx skills add Yang1703cyn/living-photo
+```
+
+Then ask for it in your own words:
+
+> Make this photo come alive, with snow.
+
+Claude builds the scene, checks it on a desktop and a phone, looks at the pictures, and puts it on your page.
+
+<details>
+<summary><b>Install it as a Claude Code plugin, or by hand</b></summary>
+<br>
+
 ```
 /plugin marketplace add Yang1703cyn/living-photo
 /plugin install living-photo@living-photo
 ```
 
-**Any agent with skills (Claude Code, Cursor, Codex, …)**
-```bash
-npx skills add Yang1703cyn/living-photo
-```
-
-**By hand**
 ```bash
 git clone https://github.com/Yang1703cyn/living-photo
 cp -R living-photo/skills/living-photo ~/.claude/skills/
 ```
+</details>
 
-Then just ask: *"make this photo come alive"*, *"turn hero.jpg into a living night scene with snow"*, *"把这张照片做成会亮灯的 2.5D 夜景"*.
-
-## Use it directly
+<details>
+<summary><b>Run it without an agent</b></summary>
+<br>
 
 ```bash
-# 1. build (the depth model, ~95 MB, downloads once; 10–40 s on a laptop CPU)
+# the depth model (about 95 MB) downloads once; a photo then takes 10 to 40 s on a laptop CPU
 uv run skills/living-photo/scripts/build.py photo.jpg -o out
 
-# 2. look
-python3 -m http.server -d out 8000          # http://localhost:8000
+# look at it on http://localhost:8000
+python3 -m http.server -d out 8000
 
-# 3. check it like a person would (desktop + phone, frame cost, push-in sharpness, fallbacks)
+# check it on a desktop and a phone: frame cost, sharpness, fallbacks
 npm i -D playwright && npx playwright install chromium
 node skills/living-photo/scripts/verify.mjs out
 ```
 
-No `uv`? Run `pip install numpy opencv-python-headless pillow onnxruntime`, then `python skills/living-photo/scripts/build.py …`.
+No `uv`? Run `pip install numpy opencv-python-headless pillow onnxruntime`, then call `build.py` with `python`.
+</details>
 
-## Embed
+<br>
+
+## Put it on your page
 
 ```html
 <div data-living-photo="/scenes/bridge/" data-weather="snow" style="height:100vh"></div>
 <script type="module" src="/scenes/bridge/living-photo.js"></script>
 ```
 
+Or direct it like a film:
+
 ```js
 import { LivingPhoto } from './living-photo.js';
+
 const lp = await LivingPhoto.create(el, { src: '/scenes/bridge/', autoplay: 'visible' });
-lp.pushIn(0.6, 0.5);   lp.pullOut();   lp.setWeather('snow');   lp.extinguish();   lp.ignite();
+await lp.ignite();          // the lights come on
+await lp.pushIn(0.6, 0.5);  // focus there and move in
+lp.setWeather('snow');
+await lp.extinguish();      // good night
 ```
 
-No build step, no npm. The player can also come straight from a CDN (your scene folder stays on your site):
+There is no build step and nothing to install. The player can also come from a CDN, while your scene folder stays on your site:
 
 ```html
 <script type="module" src="https://cdn.jsdelivr.net/gh/Yang1703cyn/living-photo@v1.0.0/skills/living-photo/template/living-photo.js"></script>
 ```
 
-Every option, method and event is in [SKILL.md](skills/living-photo/SKILL.md#embedding). Patterns for a hero
-header, a greeting card, scroll-driven push-in, React and Vue, and recording a video are in
-[recipes.md](skills/living-photo/references/recipes.md).
+Every option, method and event is in [SKILL.md](skills/living-photo/SKILL.md#embedding). The [recipes](skills/living-photo/references/recipes.md) cover a hero header, a greeting card, a scroll-driven push-in, React and Vue, and recording a video.
 
-## Gallery
+<br>
 
-<img src="docs/media/gallery.webp" width="100%" alt="Four more example photos as living scenes, lights switching on: Place Royale, Petit Champlain, a Christmas tree at a hotel door, the Château Frontenac at Christmas">
+## Safe to ship
 
-None of the five was tuned by hand. Each is the output of the same command. [Open them live →](https://yang1703cyn.github.io/living-photo/)
-
-## How it compares
-
-| | Lights switch on | Real depth | Interactive in the page | Output | Runs |
-|---|---|---|---|---|---|
-| CSS Ken Burns (pan and zoom) | – | – | – | the page | browser |
-| Depth-to-video tools (depth parallax renderers, phone "3D photo" apps) | – | ✓ | – | a video file | desktop or cloud |
-| **living-photo** | **✓** | **✓** | **✓** tap to focus, pointer and tilt parallax | **one JS file + images** | **your laptop (CPU), then any browser** |
-
-The lights are the point. A photo of a town at night already contains the light; living-photo takes
-it away, then gives it back while you watch.
+| | |
+|---|---|
+| **Download** | 0.6 to 1.4 MB on a phone for the five examples. One resolution loads, sized to the screen |
+| **Frame cost** | 1 to 3 ms of CPU and GPU on an Apple M5 laptop. Run `verify.mjs` to measure yours |
+| **Off screen** | The loop stops. A lost GPU context comes back by itself |
+| **Reduced motion** | Everything holds still, and the loop sleeps |
+| **No WebGL2** | Two images and a crossfade, with the same API |
+| **Keyboard** | Enter focuses on the subject, Escape pulls back |
 
 ## Which photos work
 
 | Works best | Weaker |
 |---|---|
-| Night or blue hour, with visible light sources | Daylight: you get parallax and bokeh, but no ignite |
+| Night or blue hour, with visible light sources | Daylight: you get depth and bokeh, but no lights coming on |
 | Depth: a street, a square, a bridge over water | A flat facade shot head-on |
-| Phone photos are fine, landscape or portrait | Heavy fog, or a photo already blown out to white |
+| Phone photos, landscape or portrait | Heavy fog, or highlights blown out to white |
 
-## How it works, in one breath
+<details>
+<summary><b>How it compares with other ways to move a photo</b></summary>
+<br>
 
-The offline pass (Python, CPU) estimates depth and finds the sky and the light sources. It then
-separates albedo from illumination to make the lights-off plate, and solves for when each pixel
-switches on. The result is packed into one lossless RGBA texture: light, time, depth, bulb.
+| | Lights switch on | Real depth | Interactive | What you get |
+|---|---|---|---|---|
+| CSS pan and zoom | no | no | no | the page itself |
+| Depth-to-video tools and phone "3D photo" apps | no | yes | no | a video file |
+| **living-photo** | **yes** | **yes** | **yes** | **one JS file and images** |
+</details>
 
-The player (one WebGL2 module) reprojects the photo through a dolly-zoom camera by marching that
-depth, and mixes the lights on per pixel. On top come a depth-of-field gather, instanced bokeh
-discs, a glow, and weather particles.
+<details>
+<summary><b>How it works</b></summary>
+<br>
 
-[The details →](skills/living-photo/references/how-it-works.md)
+The offline pass (Python, CPU) estimates depth and finds the sky and the light sources. It separates what things look like from how they are lit, which gives the lights-off plate, and works out when each pixel should switch on. Light, time, depth and lamps are packed into one lossless RGBA texture.
+
+The player reprojects the photo through a dolly-zoom camera by marching that depth, and mixes the lights on per pixel. On top come a depth-of-field gather, instanced bokeh discs, a glow and weather.
+
+[Read the details](skills/living-photo/references/how-it-works.md).
+</details>
+
+<br>
 
 ## Credits
 
-- Depth: [Depth Anything V2 Small](https://github.com/DepthAnything/Depth-Anything-V2) (Apache-2.0), as
-  [ONNX](https://huggingface.co/onnx-community/depth-anything-v2-small). It is downloaded at run time,
-  not bundled.
-- Example photos: CC0 1.0, by Wilfredo Rodríguez (Wilfredor) on Wikimedia Commons. See
-  [CREDITS.md](examples/photos/CREDITS.md).
-- Code: MIT.
+The photos are CC0, by Wilfredo Rodríguez (Wilfredor) on Wikimedia Commons: [sources and notes](examples/photos/CREDITS.md). The night sky above the bridge was extended to make room for the title. Depth comes from [Depth Anything V2 Small](https://github.com/DepthAnything/Depth-Anything-V2) (Apache-2.0), in its [ONNX version](https://huggingface.co/onnx-community/depth-anything-v2-small), downloaded at run time. The code is [MIT](LICENSE).
+
+[![ci](https://github.com/Yang1703cyn/living-photo/actions/workflows/ci.yml/badge.svg)](https://github.com/Yang1703cyn/living-photo/actions/workflows/ci.yml)

@@ -1,144 +1,165 @@
-<div align="center">
+<h1 align="center"><a href="https://yang1703cyn.github.io/living-photo/?lang=zh"><img src="docs/media/hero.webp" width="100%" alt="布达佩斯链子桥的夜空里，一串灯写着 living photo。全城亮起，镜头推近，远处的灯化成光斑"></a></h1>
 
-# living-photo
+<h3 align="center">给它一张夜景照片。<br>它先把灯关掉，再当着你的面一盏盏亮回来。</h3>
 
-**一张照片进去，一段会动的 2.5D 夜景出来。**
+<p align="center">
+<a href="https://yang1703cyn.github.io/living-photo/?lang=zh"><img src="docs/media/button-demo.zh.png" height="46" alt="打开在线演示"></a>&nbsp;
+<a href="#点亮你自己的照片"><img src="docs/media/button-install.zh.png" height="46" alt="安装 skill"></a>&nbsp;
+<a href="README.md"><img src="docs/media/button-en.png" height="46" alt="English"></a>
+</p>
 
-真实景深视差 · 城里的灯一栋一栋亮起来 · 点一下就有光学焦外 · 可以下雪  
-一条命令，一个零依赖的 WebGL2 文件，不要显卡，不要 API key。
+<br>
 
-[![MIT](https://img.shields.io/badge/license-MIT-e8c27a)](LICENSE) [![Claude Code skill](https://img.shields.io/badge/Claude%20Code-skill%20%2B%20plugin-d97757)](#作为-skill-使用claude-code-和其他智能体) [![CI](https://github.com/Yang1703cyn/living-photo/actions/workflows/ci.yml/badge.svg)](https://github.com/Yang1703cyn/living-photo/actions/workflows/ci.yml) ![zero dependencies](https://img.shields.io/badge/player-0%20deps%20%C2%B7%2022%20KB%20gz-7aa2e8)
+一个 Claude skill，加一个 22 KB 的 WebGL2 播放器。放到网页上的是真正的场景，不是视频：镜头在照片的纵深里缓缓移动，跟着鼠标或手机倾斜，点哪里就对焦到哪里。生成时不需要显卡，不需要 API key，播放器没有任何依赖。
 
-[**在线演示**](https://yang1703cyn.github.io/living-photo/) · [English](README.md) · [原理](skills/living-photo/references/how-it-works.md)
+<br>
 
-<img src="docs/media/hero.webp" width="960" alt="布达佩斯链子桥的一张静态照片活了过来：灯亮起，镜头在景深里移动，再推近出现焦外光斑">
+## 一条命令，把照片拆成五层
 
-</div>
+<img src="docs/media/layers.zh.webp" width="100%" alt="一张照片拆成五块：你的照片、每点多远、关掉灯、谁先亮起、每一盏灯">
 
-## 它做什么
+只凭一张 JPEG，它就能算出每个东西有多远、关了灯是什么样子、哪一片先亮、每盏灯在哪里。播放器再把这几层合起来，每秒六十次。
 
-<table>
-<tr>
-<td width="33%"><img src="docs/media/step-photo.jpg" alt="输入的照片"><br><sub><b>1 · 你的照片。</b>只要是夜景或蓝调时刻、画面里有灯就行。</sub></td>
-<td width="33%"><img src="docs/media/step-base.jpg" alt="自动生成的熄灯版本"><br><sub><b>2 · 自动熄灯：</b>窗户变暗、路灯熄灭、石墙只剩月光、天空干净。</sub></td>
-<td width="33%"><img src="docs/media/step-push.jpg" alt="点击对焦推近，出现焦外"><br><sub><b>3 · 活了。</b>灯一块一块亮回来；点哪里就对焦到哪里并推近。</sub></td>
-</tr>
-</table>
+<br>
 
-- **灯会亮起来。**
-  - 自动找出每扇窗、每盏路灯、每串灯带，算出同一场景熄灯后的样子。
-  - 播放时从主体附近开始，一栋一栋把灯点亮：灯泡是"啪"地亮，墙面是慢慢被照亮。
-- **真的有景深。**
-  - Depth Anything V2 给每个像素一个距离，镜头是在照片"里面"移动，不是贴着照片平移。
-  - 开场有一段摇臂下降，之后跟随鼠标和陀螺仪，静止时轻轻呼吸。
-  - 手机竖屏时，取景始终包含主体，在此前提下取灯最多的那一块。
-- **光学焦外。** 点任意位置，焦点拉到那个深度、镜头推近，失焦的灯化成光圈形状的光斑。
-- **能直接上线。**
-  - 按屏幕大小只下载一档分辨率，手机上的示例是 0.6–1.4 MB，播放器本身 gzip 后 22 KB。
-  - 在 Apple M5 笔记本上每帧 CPU 加 GPU 1–3 毫秒，由 `verify.mjs` 等 GPU 跑完后实测，你也可以在自己的设备上跑。
-  - 滚出屏幕会暂停，GPU 上下文丢失会自动恢复。
-  - 尊重"减少动态效果"设置：全部静止，渲染循环也会休眠。
-  - 可以用键盘操作。
-  - 不支持 WebGL2 时退回 `<img>` 交叉淡入。
+## 五张照片，同一条命令，没有手动调参
 
-## 作为 skill 使用（Claude Code 和其他智能体）
+<p align="center">
+<a href="https://yang1703cyn.github.io/living-photo/place-royale/"><img src="docs/media/film-place-royale.webp" width="49.6%" alt="魁北克皇家广场：整个广场亮起，镜头推向老房子"></a>
+<a href="https://yang1703cyn.github.io/living-photo/petit-champlain/"><img src="docs/media/film-petit-champlain.webp" width="49.6%" alt="魁北克小尚普兰街：石头街道亮起，远处的灯化成光斑"></a>
+<a href="https://yang1703cyn.github.io/living-photo/port-royal-christmas/?weather=snow"><img src="docs/media/film-port-royal-christmas.webp" width="32.9%" alt="酒店门口的圣诞树在雪中亮起"></a>
+<a href="https://yang1703cyn.github.io/living-photo/frontenac-christmas/"><img src="docs/media/film-frontenac-christmas.webp" width="32.9%" alt="芳堤娜城堡亮起红绿彩灯"></a>
+<a href="https://yang1703cyn.github.io/living-photo/chain-bridge/?weather=snow"><img src="docs/media/film-chain-bridge.webp" width="32.9%" alt="手机构图的布达佩斯链子桥，下着雪"></a>
+</p>
 
-装好之后直接说："把这张照片做成会亮灯的 2.5D 夜景"、"给 hero.jpg 做个会动的夜景，加点雪"。
+<p align="center">点任意一张，就能走进在线场景。下雪只是一个选项。在手机上，画面会自己找到主体。</p>
 
-**Claude Code 插件**
+<br>
+
+## 点亮你自己的照片
+
+在 Claude Code 或任何支持 skill 的智能体里安装：
+
+```bash
+npx skills add Yang1703cyn/living-photo
+```
+
+然后用你自己的话说：
+
+> 把这张照片做成会亮灯的夜景，加点雪。
+
+Claude 会生成场景，在电脑和手机尺寸下检查，亲眼看过画面，再放进你的网页。
+
+<details>
+<summary><b>装成 Claude Code 插件，或者手动安装</b></summary>
+<br>
+
 ```
 /plugin marketplace add Yang1703cyn/living-photo
 /plugin install living-photo@living-photo
 ```
 
-**任何支持 skills 的智能体**
-```bash
-npx skills add Yang1703cyn/living-photo
-```
-
-**手动安装**
 ```bash
 git clone https://github.com/Yang1703cyn/living-photo
 cp -R living-photo/skills/living-photo ~/.claude/skills/
 ```
+</details>
 
-## 直接使用
+<details>
+<summary><b>不用智能体，直接运行</b></summary>
+<br>
 
 ```bash
-# 1. 生成：深度模型约 95 MB，只下载一次；笔记本 CPU 上 10–40 秒
+# 深度模型约 95 MB，只下载一次；之后一张照片在笔记本 CPU 上要 10 到 40 秒
 uv run skills/living-photo/scripts/build.py photo.jpg -o out
 
-# 2. 打开看
-python3 -m http.server -d out 8000          # 浏览器打开 http://localhost:8000
+# 在 http://localhost:8000 查看
+python3 -m http.server -d out 8000
 
-# 3. 像人一样验收：桌面加手机、帧耗时、推近清晰度、各种退路
+# 在电脑和手机尺寸下检查：每帧耗时、清晰度、降级方案
 npm i -D playwright && npx playwright install chromium
 node skills/living-photo/scripts/verify.mjs out
 ```
 
-没有 `uv` 的话，先运行 `pip install numpy opencv-python-headless pillow onnxruntime`，再用 `python skills/living-photo/scripts/build.py …`。
+没有 `uv`？先 `pip install numpy opencv-python-headless pillow onnxruntime`，再用 `python` 运行 `build.py`。
+</details>
 
-## 嵌入网页
+<br>
+
+## 放进你的网页
 
 ```html
 <div data-living-photo="/scenes/bridge/" data-weather="snow" style="height:100vh"></div>
 <script type="module" src="/scenes/bridge/living-photo.js"></script>
 ```
 
+也可以像导演一样调度它：
+
 ```js
 import { LivingPhoto } from './living-photo.js';
+
 const lp = await LivingPhoto.create(el, { src: '/scenes/bridge/', autoplay: 'visible' });
-lp.pushIn(0.6, 0.5);   lp.pullOut();   lp.setWeather('snow');   lp.extinguish();   lp.ignite();
+await lp.ignite();          // 亮灯
+await lp.pushIn(0.6, 0.5);  // 对焦到这里并推近
+lp.setWeather('snow');      // 下雪
+await lp.extinguish();      // 晚安
 ```
 
-不需要构建，也不需要 npm。播放器也可以直接从 CDN 加载，场景文件夹仍放在你自己的网站上：
+不用构建，也不用装任何东西。播放器还可以从 CDN 加载，场景文件夹放在你自己的网站上：
 
 ```html
 <script type="module" src="https://cdn.jsdelivr.net/gh/Yang1703cyn/living-photo@v1.0.0/skills/living-photo/template/living-photo.js"></script>
 ```
 
-- 全部选项、方法和事件见 [SKILL.md](skills/living-photo/SKILL.md#embedding)。
-- 下面这些用法见 [recipes.md](skills/living-photo/references/recipes.md)：
-  - 首屏大图
-  - 贺卡
-  - 滚动推近
-  - React / Vue 组件
-  - 录视频
+全部选项、方法和事件见 [SKILL.md](skills/living-photo/SKILL.md#embedding)。首屏大图、贺卡、滚动推近、React 和 Vue、录视频的写法见 [recipes.md](skills/living-photo/references/recipes.md)。
 
-## 示例
+<br>
 
-<img src="docs/media/gallery.webp" width="100%" alt="另外四张示例照片变成的动态场景，灯一片片亮起">
+## 可以放心上线
 
-五张都没有手动调过参数，全是同一条命令的输出。[在线打开 →](https://yang1703cyn.github.io/living-photo/)
-
-## 和同类方案比
-
-| | 灯会亮起来 | 真实景深 | 在网页里可交互 | 产出 | 在哪跑 |
-|---|---|---|---|---|---|
-| CSS Ken Burns（平移缩放） | – | – | – | 网页本身 | 浏览器 |
-| 深度转视频工具（深度视差渲染器、手机"3D 照片"） | – | ✓ | – | 一个视频文件 | 电脑或云端 |
-| **living-photo** | **✓** | **✓** | **✓** 点击对焦、鼠标和陀螺仪视差 | **一个 JS 文件加图片** | **你的笔记本（CPU），之后任何浏览器** |
-
-重点是灯。夜景照片里本来就有光：living-photo 先把光拿走，再当着你的面还回来。
+| | |
+|---|---|
+| **下载量** | 五个示例在手机上是 0.6 到 1.4 MB，只下载适合屏幕的那一档 |
+| **每帧耗时** | Apple M5 笔记本上 CPU 加 GPU 共 1 到 3 毫秒，用 `verify.mjs` 可以测你自己的设备 |
+| **滚出屏幕** | 停止渲染。显卡上下文丢失后会自己恢复 |
+| **减少动态效果** | 画面全部静止，渲染循环休眠 |
+| **没有 WebGL2** | 退回两张图片交叉淡入，接口不变 |
+| **键盘** | 回车对焦到主体，Esc 拉远 |
 
 ## 什么照片效果好
 
 | 效果最好 | 效果弱一些 |
 |---|---|
-| 夜景或蓝调时刻，画面里看得到灯 | 白天：有视差和焦外，但没有亮灯过程 |
+| 夜景或蓝调时刻，看得到灯 | 白天：有纵深和光斑，但没有亮灯的过程 |
 | 有纵深：街道、广场、河上的桥 | 正对着拍的平面墙 |
-| 手机照片、横竖构图都可以 | 大雾，或者本来就过曝发白的照片 |
+| 手机照片，横竖都可以 | 大雾，或者过曝发白的照片 |
 
-## 一口气讲完原理
+<details>
+<summary><b>和其他让照片动起来的办法相比</b></summary>
+<br>
 
-离线阶段（Python，只用 CPU）估计深度，找出天空和光源。然后把反照率和光照分开，做出"关灯"那一版，再算出每个像素什么时候亮起。结果打包进一张无损 RGBA 贴图：光、时间、深度、灯泡。
+| | 灯会亮起来 | 真实纵深 | 可以互动 | 得到什么 |
+|---|---|---|---|---|
+| CSS 平移缩放 | 否 | 否 | 否 | 网页本身 |
+| 深度转视频工具、手机“3D 照片” | 否 | 是 | 否 | 一个视频文件 |
+| **living-photo** | **是** | **是** | **是** | **一个 JS 文件加图片** |
+</details>
 
-播放器（一个 WebGL2 模块）沿这张深度图做光线步进，用推拉变焦相机重新投影照片，并逐像素把灯混合亮起。上面再叠景深、实例化的光斑、辉光和天气粒子。
+<details>
+<summary><b>工作原理</b></summary>
+<br>
 
-[详细原理 →](skills/living-photo/references/how-it-works.md)
+离线阶段（Python，只用 CPU）估计深度，找出天空和光源。再把物体本身的样子和照在上面的光分开，得到关灯的画面，并算出每个像素什么时候亮起。光、时间、深度和灯打包进一张无损 RGBA 贴图。
+
+播放器沿着深度做光线步进，用推拉变焦相机重新投影照片，并逐像素把灯混合亮起。上面再叠景深、光斑、辉光和天气。
+
+[详细原理（英文）](skills/living-photo/references/how-it-works.md)
+</details>
+
+<br>
 
 ## 鸣谢
 
-- 深度模型：[Depth Anything V2 Small](https://github.com/DepthAnything/Depth-Anything-V2)（Apache-2.0），使用 [ONNX 版本](https://huggingface.co/onnx-community/depth-anything-v2-small)。运行时下载，不随仓库分发。
-- 示例照片：CC0 1.0，作者 Wilfredo Rodríguez（Wilfredor，Wikimedia Commons），见 [CREDITS.md](examples/photos/CREDITS.md)。
-- 代码：MIT。
+照片都是 CC0，作者是 Wikimedia Commons 的 Wilfredo Rodríguez（Wilfredor），见[出处和说明](examples/photos/CREDITS.md)。桥上方的夜空是补画的，用来写标题。深度来自 [Depth Anything V2 Small](https://github.com/DepthAnything/Depth-Anything-V2)（Apache-2.0）的 [ONNX 版本](https://huggingface.co/onnx-community/depth-anything-v2-small)，运行时下载。代码采用 [MIT](LICENSE) 许可。
+
+[![ci](https://github.com/Yang1703cyn/living-photo/actions/workflows/ci.yml/badge.svg)](https://github.com/Yang1703cyn/living-photo/actions/workflows/ci.yml)

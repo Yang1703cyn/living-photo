@@ -1,10 +1,14 @@
 name: ci
 on:
-  push: { branches: [main] }
+  push: { branches: [main], paths-ignore: ['docs/**', '**.md'] }
   pull_request:
+  workflow_dispatch:
 jobs:
   build-and-verify:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: { photo: [place-royale, petit-champlain, chain-bridge, port-royal-christmas, frontenac-christmas] }
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -18,18 +22,13 @@ jobs:
         run: |
           uv run --quiet --with pyyaml python -c "import yaml; d = yaml.safe_load(open('skills/living-photo/SKILL.md').read().split('---')[1]); assert d['name'] == 'living-photo' and d['description']"
           node -e "for (const f of ['.claude-plugin/plugin.json', '.claude-plugin/marketplace.json']) JSON.parse(require('fs').readFileSync(f))"
-      - name: build every example (bad input must fail cleanly)
+      - name: build the scene (bad input must fail cleanly)
         run: |
-          for p in examples/photos/*.jpg; do uv run skills/living-photo/scripts/build.py "$p" -o "out/$(basename "$p" .jpg)"; done
+          uv run skills/living-photo/scripts/build.py "examples/photos/${{ matrix.photo }}.jpg" -o "out/${{ matrix.photo }}"
           ! uv run skills/living-photo/scripts/build.py README.md -o out/bad 2> err.txt && grep -q "cannot read" err.txt
       - run: npm ci || npm i && npx playwright install --with-deps chromium
       # CI runners have no GPU (software rendering): frame-cost numbers are reported, not judged
-      - name: verify (every example quickly, one in full)
-        run: |
-          rc=0
-          for d in out/*/; do node skills/living-photo/scripts/verify.mjs "$d" --quick --ci || rc=1; done
-          node skills/living-photo/scripts/verify.mjs out/chain-bridge --ci || rc=1
-          exit $rc
+      - run: node skills/living-photo/scripts/verify.mjs "out/${{ matrix.photo }}" --ci
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: verify, path: out/*/verify/*.jpg }
+        with: { name: "verify-${{ matrix.photo }}", path: out/*/verify/*.jpg }
