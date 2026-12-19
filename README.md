@@ -5,7 +5,7 @@
 <p align="center">
 <a href="https://yang1703cyn.github.io/living-photo/"><img src="docs/media/button-demo.png" height="46" alt="Open the live demo"></a>&nbsp;
 <a href="#light-your-own-photo"><img src="docs/media/button-install.png" height="46" alt="Install the skill"></a>&nbsp;
-<a href="README.zh-CN.md"><img src="docs/media/button-zh.png" height="46" alt="中文说明"></a>
+<a href="docs/README.zh-CN.md"><img src="docs/media/button-zh.png" height="46" alt="中文说明"></a>
 </p>
 
 <br>

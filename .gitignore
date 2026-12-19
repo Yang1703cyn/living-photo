@@ -7,3 +7,5 @@ check.jpg
 .DS_Store
 out/
 err.txt
+package.json
+package-lock.json

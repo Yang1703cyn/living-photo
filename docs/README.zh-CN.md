@@ -1,11 +1,11 @@
-<h1 align="center"><a href="https://yang1703cyn.github.io/living-photo/?lang=zh"><img src="docs/media/hero.webp" width="100%" alt="布达佩斯链子桥的夜空里，一串灯写着 living photo。全城亮起，镜头推近，远处的灯化成光斑"></a></h1>
+<h1 align="center"><a href="https://yang1703cyn.github.io/living-photo/?lang=zh"><img src="media/hero.webp" width="100%" alt="布达佩斯链子桥的夜空里，一串灯写着 living photo。全城亮起，镜头推近，远处的灯化成光斑"></a></h1>
 
 <h3 align="center">给它一张夜景照片。<br>它先把灯关掉，再当着你的面一盏盏亮回来。</h3>
 
 <p align="center">
-<a href="https://yang1703cyn.github.io/living-photo/?lang=zh"><img src="docs/media/button-demo.zh.png" height="46" alt="打开在线演示"></a>&nbsp;
-<a href="#点亮你自己的照片"><img src="docs/media/button-install.zh.png" height="46" alt="安装 skill"></a>&nbsp;
-<a href="README.md"><img src="docs/media/button-en.png" height="46" alt="English"></a>
+<a href="https://yang1703cyn.github.io/living-photo/?lang=zh"><img src="media/button-demo.zh.png" height="46" alt="打开在线演示"></a>&nbsp;
+<a href="#点亮你自己的照片"><img src="media/button-install.zh.png" height="46" alt="安装 skill"></a>&nbsp;
+<a href="../README.md"><img src="media/button-en.png" height="46" alt="English"></a>
 </p>
 
 <br>
@@ -16,7 +16,7 @@
 
 ## 一条命令，把照片拆成五层
 
-<img src="docs/media/layers.zh.webp" width="100%" alt="一张照片拆成五块：你的照片、每点多远、关掉灯、谁先亮起、每一盏灯">
+<img src="media/layers.zh.webp" width="100%" alt="一张照片拆成五块：你的照片、每点多远、关掉灯、谁先亮起、每一盏灯">
 
 只凭一张 JPEG，它就能算出每个东西有多远、关了灯是什么样子、哪一片先亮、每盏灯在哪里。播放器再把这几层合起来，每秒六十次。
 
@@ -25,11 +25,11 @@
 ## 五张照片，同一条命令，没有手动调参
 
 <p align="center">
-<a href="https://yang1703cyn.github.io/living-photo/place-royale/"><img src="docs/media/film-place-royale.webp" width="49.6%" alt="魁北克皇家广场：整个广场亮起，镜头推向老房子"></a>
-<a href="https://yang1703cyn.github.io/living-photo/petit-champlain/"><img src="docs/media/film-petit-champlain.webp" width="49.6%" alt="魁北克小尚普兰街：石头街道亮起，远处的灯化成光斑"></a>
-<a href="https://yang1703cyn.github.io/living-photo/port-royal-christmas/?weather=snow"><img src="docs/media/film-port-royal-christmas.webp" width="32.9%" alt="酒店门口的圣诞树在雪中亮起"></a>
-<a href="https://yang1703cyn.github.io/living-photo/frontenac-christmas/"><img src="docs/media/film-frontenac-christmas.webp" width="32.9%" alt="芳堤娜城堡亮起红绿彩灯"></a>
-<a href="https://yang1703cyn.github.io/living-photo/chain-bridge/?weather=snow"><img src="docs/media/film-chain-bridge.webp" width="32.9%" alt="手机构图的布达佩斯链子桥，下着雪"></a>
+<a href="https://yang1703cyn.github.io/living-photo/place-royale/"><img src="media/film-place-royale.webp" width="49.6%" alt="魁北克皇家广场：整个广场亮起，镜头推向老房子"></a>
+<a href="https://yang1703cyn.github.io/living-photo/petit-champlain/"><img src="media/film-petit-champlain.webp" width="49.6%" alt="魁北克小尚普兰街：石头街道亮起，远处的灯化成光斑"></a>
+<a href="https://yang1703cyn.github.io/living-photo/port-royal-christmas/?weather=snow"><img src="media/film-port-royal-christmas.webp" width="32.9%" alt="酒店门口的圣诞树在雪中亮起"></a>
+<a href="https://yang1703cyn.github.io/living-photo/frontenac-christmas/"><img src="media/film-frontenac-christmas.webp" width="32.9%" alt="芳堤娜城堡亮起红绿彩灯"></a>
+<a href="https://yang1703cyn.github.io/living-photo/chain-bridge/?weather=snow"><img src="media/film-chain-bridge.webp" width="32.9%" alt="手机构图的布达佩斯链子桥，下着雪"></a>
 </p>
 
 <p align="center">点任意一张，就能走进在线场景。下雪只是一个选项。在手机上，画面会自己找到主体。</p>
@@ -111,7 +111,7 @@ await lp.extinguish();      // 晚安
 <script type="module" src="https://cdn.jsdelivr.net/gh/Yang1703cyn/living-photo@v1.0.0/skills/living-photo/template/living-photo.js"></script>
 ```
 
-全部选项、方法和事件见 [SKILL.md](skills/living-photo/SKILL.md#embedding)。首屏大图、贺卡、滚动推近、React 和 Vue、录视频的写法见 [recipes.md](skills/living-photo/references/recipes.md)。
+全部选项、方法和事件见 [SKILL.md](../skills/living-photo/SKILL.md#embedding)。首屏大图、贺卡、滚动推近、React 和 Vue、录视频的写法见 [recipes.md](../skills/living-photo/references/recipes.md)。
 
 <br>
 
@@ -153,13 +153,13 @@ await lp.extinguish();      // 晚安
 
 播放器沿着深度做光线步进，用推拉变焦相机重新投影照片，并逐像素把灯混合亮起。上面再叠景深、光斑、辉光和天气。
 
-[详细原理（英文）](skills/living-photo/references/how-it-works.md)
+[详细原理（英文）](../skills/living-photo/references/how-it-works.md)
 </details>
 
 <br>
 
 ## 鸣谢
 
-照片都是 CC0，作者是 Wikimedia Commons 的 Wilfredo Rodríguez（Wilfredor），见[出处和说明](examples/photos/CREDITS.md)。桥上方的夜空是补画的，用来写标题。深度来自 [Depth Anything V2 Small](https://github.com/DepthAnything/Depth-Anything-V2)（Apache-2.0）的 [ONNX 版本](https://huggingface.co/onnx-community/depth-anything-v2-small)，运行时下载。代码采用 [MIT](LICENSE) 许可。
+照片都是 CC0，作者是 Wikimedia Commons 的 Wilfredo Rodríguez（Wilfredor），见[出处和说明](../examples/photos/CREDITS.md)。桥上方的夜空是补画的，用来写标题。深度来自 [Depth Anything V2 Small](https://github.com/DepthAnything/Depth-Anything-V2)（Apache-2.0）的 [ONNX 版本](https://huggingface.co/onnx-community/depth-anything-v2-small)，运行时下载。代码采用 [MIT](../LICENSE) 许可。
 
 [![ci](https://github.com/Yang1703cyn/living-photo/actions/workflows/ci.yml/badge.svg)](https://github.com/Yang1703cyn/living-photo/actions/workflows/ci.yml)

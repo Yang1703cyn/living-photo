@@ -26,7 +26,7 @@ jobs:
         run: |
           uv run skills/living-photo/scripts/build.py "examples/photos/${{ matrix.photo }}.jpg" -o "out/${{ matrix.photo }}"
           ! uv run skills/living-photo/scripts/build.py README.md -o out/bad 2> err.txt && grep -q "cannot read" err.txt
-      - run: npm ci || npm i && npx playwright install --with-deps chromium
+      - run: npm i --no-save playwright@1.62.1 && npx playwright install --with-deps chromium
       # CI runners have no GPU (software rendering): frame-cost numbers are reported, not judged
       - run: node skills/living-photo/scripts/verify.mjs "out/${{ matrix.photo }}" --ci
       - uses: actions/upload-artifact@v4
