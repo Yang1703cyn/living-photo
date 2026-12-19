@@ -66,6 +66,7 @@ const check = (name, ok, detail = '') => {
 // a real GPU where there is one (headless Chromium otherwise falls back to software rendering)
 const gpuArgs = ['--enable-gpu', '--ignore-gpu-blocklist', ...(process.platform === 'darwin' ? ['--use-angle=metal'] : [])];
 const browser = await chromium.launch({ args: gpuArgs }).catch(() => chromium.launch());
+const PATIENCE = flag('--ci') ? 60000 : 8000;   // software rendering takes about a second per frame
 const TIMES = [0.3, 1.2, 2.0, 2.8, 3.6, 4.6, 6.0, 9.0];
 
 async function open(viewport, query = 'clean', { mobile = false, reducedMotion } = {}) {
@@ -440,8 +441,7 @@ async function fallback() {
     el.style.cssText = 'position:absolute;left:0;right:0;top:0;height:2400px';
     window.__lp = await LivingPhoto.create(el, { src: './', autoplay: 'visible', ignite: { duration: 1.5 } });
   });
-  await p5.waitForTimeout(4500);
-  const lit5 = await p5.evaluate(() => __lp._litSent === true);
+  const lit5 = await p5.waitForFunction(() => __lp._litSent === true, null, { timeout: PATIENCE }).then(() => true, () => false);
   check("autoplay 'visible' on a scene taller than the screen: lights up", lit5, lit5 ? "'lit' fired" : "'lit' never fired");
   await c5.close();
 
@@ -457,7 +457,8 @@ async function fallback() {
   await p8.waitForTimeout(1500);
   const t8a = await p8.evaluate(() => __lp._tierNow), tiers8 = await p8.evaluate(() => Object.keys(__lp.scene.tiers));
   await p8.setViewportSize({ width: 1800, height: 1100 });
-  await p8.waitForTimeout(3000);
+  await p8.waitForFunction((t) => __lp._tierNow !== t, t8a, { timeout: PATIENCE / 2 }).catch(() => {});
+  await p8.waitForTimeout(400);
   const t8b = await p8.evaluate(() => __lp._tierNow);
   const s8 = await stats(p8, await p8.screenshot());
   const order = ['sm', 'md', 'lg'], top = tiers8.sort((a, b) => order.indexOf(a) - order.indexOf(b)).at(-1);
@@ -476,7 +477,7 @@ async function fallback() {
     await asked;
     if (how === 'grows again') await p9.setViewportSize({ width: 2400, height: 1500 });
     else await p9.evaluate(async () => { const e = __lp.gl.getExtension('WEBGL_lose_context'); e.loseContext(); await new Promise((r) => setTimeout(r, 1500)); e.restoreContext(); });
-    const ok9 = await p9.waitForFunction(() => __lp._tierNow === 'lg', null, { timeout: 8000 }).then(() => true, () => false);
+    const ok9 = await p9.waitForFunction(() => __lp._tierNow === 'lg', null, { timeout: PATIENCE }).then(() => true, () => false);
     const s9 = await stats(p9, await p9.screenshot());
     check(`element ${how} during that load: still ends on the right resolution`, ok9 && s9.mean > 10, `${await p9.evaluate(() => __lp._tierNow)}, mean ${s9.mean.toFixed(0)}`);
     await c9.close();
