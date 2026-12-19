@@ -26,8 +26,10 @@ jobs:
       # CI runners have no GPU (software rendering): frame-cost numbers are reported, not judged
       - name: verify (every example quickly, one in full)
         run: |
-          for d in out/*/; do node skills/living-photo/scripts/verify.mjs "$d" --quick --ci || exit 1; done
-          node skills/living-photo/scripts/verify.mjs out/chain-bridge --ci
+          rc=0
+          for d in out/*/; do node skills/living-photo/scripts/verify.mjs "$d" --quick --ci || rc=1; done
+          node skills/living-photo/scripts/verify.mjs out/chain-bridge --ci || rc=1
+          exit $rc
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: verify, path: out/*/verify/*.jpg }

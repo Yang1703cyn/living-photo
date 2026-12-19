@@ -80,7 +80,7 @@ async function open(viewport, query = 'clean', { mobile = false, reducedMotion }
     try { const b = await r.body(); bytes.n += b.length; bytes.files[new URL(r.url()).pathname.slice(1)] = b.length; } catch {}
   });
   await page.goto(base + 'index.html?' + query);
-  await page.waitForFunction(() => window.__lp, null, { timeout: 30000 });
+  await page.waitForFunction(() => window.__lp, null, { timeout: 30000 + PATIENCE });
   await page.waitForLoadState('networkidle');
   return { ctx, page, errors, bytes };
 }
@@ -225,7 +225,7 @@ async function timeline(name, viewport, mobile) {
   const vp = page.viewportSize();
   const evs = page.evaluate(() => new Promise((r) => __lp.addEventListener('push', () => r(true), { once: true })));
   await page.mouse.click(vp.width * at[0], vp.height * at[1]);
-  const pushed = await Promise.race([evs, new Promise((r) => setTimeout(() => r(false), 2000))]);
+  const pushed = await Promise.race([evs, new Promise((r) => setTimeout(() => r(false), PATIENCE))]);
   await page.waitForTimeout(3800);
   await page.evaluate(() => __lp.pause());
   const shot1 = await page.screenshot();
@@ -295,7 +295,7 @@ async function film(page) {
 async function igniteTwice() {
   const { ctx, page } = await open({ width: 1000, height: 640 });
   await page.evaluate(() => new Promise((r) => (__lp.gl ? r() : __lp.addEventListener('ready', r, { once: true }))));
-  await page.waitForFunction(() => __lp._igStart != null && __lp.now > __lp._igStart + __lp._ig.duration * 0.6, null, { timeout: 20000 });
+  await page.waitForFunction(() => __lp._igStart != null && __lp.now > __lp._igStart + __lp._ig.duration * 0.6, null, { timeout: 20000 + PATIENCE });
   const m0 = (await stats(page, await page.screenshot())).mean;
   await page.evaluate(() => { __lp.ignite(); });
   await page.waitForTimeout(250);
