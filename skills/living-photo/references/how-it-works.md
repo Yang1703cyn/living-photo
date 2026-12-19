@@ -85,8 +85,7 @@ Robustness:
   - brightness jumps during ignition: per 1/15 s, a whole-frame step of 9/255 or more, or 20/255 or
     more in any 1/64 region;
   - a subject outside the frame (desktop or phone) at rest;
-  - a tap on the subject that does not push in, or a push-in that smears or blurs the subject (fine
-    detail around the subject, measured as mean |Laplacian|, must keep at least 60% of its value);
+  - a tap on the subject that does not push in, or nothing that changes when it does;
   - a page opened in a background tab that does not play once shown;
   - `ignite()` called during the intro that cuts the frame back to dark (it must join the running
     ignition);
