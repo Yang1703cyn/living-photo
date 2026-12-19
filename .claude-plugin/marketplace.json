@@ -1,0 +1,12 @@
+{
+  "name": "living-photo",
+  "owner": { "name": "Yang1703cyn" },
+  "description": "Turn one photo into a living 2.5D night scene for the web",
+  "plugins": [
+    {
+      "name": "living-photo",
+      "source": "./",
+      "description": "One photo in, a living 2.5D scene out: depth parallax, lights that switch on, real bokeh, snow. One WebGL2 file."
+    }
+  ]
+}

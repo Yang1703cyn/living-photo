@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>living-photo — one photo, brought to life</title>
+<meta name="description" content="Turn one still photo into a living 2.5D night scene: depth parallax, lights that switch on, real bokeh. One WebGL2 file. A Claude / agent skill.">
+<meta property="og:title" content="living-photo — one photo, brought to life">
+<meta property="og:description" content="Depth parallax, lights that switch on block by block, real bokeh. One command, one WebGL2 file.">
+<meta property="og:image" content="https://yang1703cyn.github.io/living-photo/media/still-chain-bridge.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#05070f">
+<style>
+  :root { color-scheme: dark; --ink: #fff6e6; --dim: rgba(255, 246, 230, .62); --line: rgba(255, 236, 200, .16); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #05070f; color: var(--ink); font: 400 16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color: #ffd58a; }
+  .hero { position: relative; height: 100svh; min-height: 520px; }
+  .hero > [data-living-photo] { position: absolute; inset: 0; }
+  .over { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 6vw 9vh; pointer-events: none;
+          background: linear-gradient(to top, rgba(5,7,15,.78), rgba(5,7,15,0)); }
+  h1 { margin: 0; font-size: clamp(40px, 7vw, 92px); line-height: 1; letter-spacing: -.02em; font-weight: 650; text-shadow: 0 2px 30px rgba(0,0,0,.5); }
+  .tag { margin: 14px 0 0; max-width: 40em; font-size: clamp(16px, 1.6vw, 20px); color: var(--dim); }
+  .hint { margin-top: 18px; font-size: 13px; letter-spacing: .04em; color: rgba(255,246,230,.5); }
+  main { max-width: 1120px; margin: 0 auto; padding: 72px 6vw 96px; }
+  h2 { font-size: 22px; margin: 0 0 18px; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .card { display: block; position: relative; aspect-ratio: 16 / 10; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #0b0e1a; }
+  .card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s cubic-bezier(.2,.6,.2,1); }
+  .card:hover img { transform: scale(1.04); }
+  .card span { position: absolute; left: 12px; bottom: 10px; font-size: 14px; color: var(--ink); text-shadow: 0 1px 10px rgba(0,0,0,.8); }
+  pre { margin: 0 0 40px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: #0b0e1a; overflow-x: auto; font: 14px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; color: #f3e7cf; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin: 0 0 56px; }
+  .cols p { margin: 6px 0 0; color: var(--dim); font-size: 15px; }
+  footer { border-top: 1px solid var(--line); padding: 28px 6vw 40px; color: var(--dim); font-size: 13px; text-align: center; }
+</style>
+</head>
+<body>
+  <section class="hero">
+    <div data-living-photo="chain-bridge/" data-alt="The Chain Bridge in Budapest at night, its lights switching on"></div>
+    <div class="over">
+      <h1>living-photo</h1>
+      <p class="tag">One photo in, a living 2.5D scene out. Real depth parallax, the town's lights switching on block by block, optical bokeh when you tap. One command, one WebGL2 file, no GPU, no API keys.</p>
+      <p class="hint">Move the mouse or tilt your phone · tap anywhere to focus there</p>
+    </div>
+  </section>
+  <main>
+    <h2>Try the other examples</h2>
+    <div class="grid">
+      <a class="card" href="place-royale/"><img src="media/still-place-royale.jpg" alt="Place Royale, Québec" loading="lazy"><span>Place Royale · Québec</span></a>
+      <a class="card" href="petit-champlain/"><img src="media/still-petit-champlain.jpg" alt="Petit Champlain street, Québec" loading="lazy"><span>Petit Champlain · Québec</span></a>
+      <a class="card" href="port-royal-christmas/"><img src="media/still-port-royal-christmas.jpg" alt="A Christmas tree covered in lights in front of a hotel entrance" loading="lazy"><span>Christmas tree · Québec</span></a>
+      <a class="card" href="frontenac-christmas/"><img src="media/still-frontenac-christmas.jpg" alt="Château Frontenac lit red and green for Christmas" loading="lazy"><span>Château Frontenac · Québec (portrait)</span></a>
+      <a class="card" href="chain-bridge/"><img src="media/still-chain-bridge.jpg" alt="Chain Bridge, Budapest" loading="lazy"><span>Chain Bridge · Budapest</span></a>
+    </div>
+    <h2 style="margin-top:64px">Make your own</h2>
+    <pre>uv run skills/living-photo/scripts/build.py your-photo.jpg -o out
+python3 -m http.server -d out 8000        # open http://localhost:8000</pre>
+    <div class="cols">
+      <div><strong>Lights that switch on</strong><p>Finds every window, lamp and light string, computes the same scene with the lights off, and lights it back up block by block, starting at the subject.</p></div>
+      <div><strong>Real depth</strong><p>A depth model gives every pixel a distance. The camera moves through the photo, not over it, with pointer, gyro and an idle drift.</p></div>
+      <div><strong>Optical bokeh</strong><p>Tap to rack focus and push in: lights out of focus open into aperture discs, like a fast lens.</p></div>
+      <div><strong>Light to ship</strong><p>0.6–1.4 MB on phones, 1–3 ms per frame on an M5 laptop, an &lt;img&gt; fallback, keyboard and reduced-motion aware.</p></div>
+    </div>
+    <p style="text-align:center"><a href="https://github.com/Yang1703cyn/living-photo">github.com/Yang1703cyn/living-photo</a> — MIT · works as a Claude Code skill or plugin</p>
+  </main>
+  <footer>Photos: CC0 1.0 by Wilfredo Rodríguez (Wikimedia Commons) — see <a href="https://github.com/Yang1703cyn/living-photo/blob/main/examples/photos/CREDITS.md">credits</a>. Depth: Depth Anything V2 Small (Apache-2.0).</footer>
+  <script type="module" src="chain-bridge/living-photo.js"></script>
+</body>
+</html>

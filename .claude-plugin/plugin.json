@@ -1,0 +1,9 @@
+{
+  "name": "living-photo",
+  "version": "1.0.0",
+  "description": "One photo in, a living 2.5D scene out: depth parallax, lights that switch on, real bokeh, snow. One WebGL2 file.",
+  "author": { "name": "Yang1703cyn" },
+  "license": "MIT",
+  "repository": "https://github.com/Yang1703cyn/living-photo",
+  "keywords": ["photo", "2.5d", "parallax", "depth", "webgl", "night", "bokeh", "christmas", "animation"]
+}

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{TITLE}}</title>
+<meta name="theme-color" content="#05070f">
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #05070f; }
+  .stage { position: fixed; inset: 0; height: 100dvh; }
+  .ui {
+    position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 10px;
+    padding: 16px max(18px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+    font: 500 13px/1.2 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; color: rgba(255, 246, 228, .78);
+    background: linear-gradient(to top, rgba(3, 5, 12, .55), rgba(3, 5, 12, 0)); pointer-events: none;
+    opacity: 0; transition: opacity 1.2s ease;
+  }
+  .ui.on { opacity: 1; }
+  .ui:not(.on) button { pointer-events: none; }
+  .ui[hidden], .hint[hidden] { display: none; }
+  .hint { flex: 1; letter-spacing: .02em; text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
+  .ui button {
+    pointer-events: auto; appearance: none; border: 1px solid rgba(255, 236, 200, .22); background: rgba(10, 12, 24, .42);
+    color: inherit; font: inherit; height: 34px; min-width: 34px; padding: 0 12px; border-radius: 17px; cursor: pointer;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: background .2s, border-color .2s;
+  }
+  .ui button:hover { background: rgba(30, 30, 46, .6); border-color: rgba(255, 236, 200, .4); }
+  .ui button[aria-pressed="true"] { border-color: rgba(255, 214, 140, .7); color: #ffe2a8; }
+  .ui button:focus-visible { outline: 2px solid #ffd58a; outline-offset: 2px; }
+  @media (max-width: 520px) { .hint { font-size: 12px; } .ui button { padding: 0 10px; } }
+</style>
+</head>
+<body>
+  <div class="stage" id="stage" data-alt="{{TITLE}}"></div>
+  <div class="ui" id="ui" inert><!-- inert until it fades in: not clickable or focusable -->
+    <span class="hint" id="hint">Tap anywhere to focus there</span>
+    <button id="lights" aria-pressed="true" title="Lights">Lights</button>
+    <button id="snow" aria-pressed="false" title="Snow">Snow</button>
+    <button id="replay" title="Play again" aria-label="Play again">↺</button>
+  </div>
+<script type="module">
+  import { LivingPhoto } from './living-photo.js';
+  const q = new URLSearchParams(location.search);
+  const stage = document.getElementById('stage');
+  const lp = await LivingPhoto.create(stage, {
+    src: './',
+    alt: stage.dataset.alt,
+    weather: q.get('weather') || 'none',
+    autoplay: !q.has('still'),
+    webgl: !q.has('nogl'),            // ?nogl: see what browsers without WebGL2 show
+  });
+  if (q.has('clean')) window.__lp = lp;   // ?clean: no buttons, and a handle for scripts/verify.mjs
+  const ui = document.getElementById('ui');
+  const $ = (id) => document.getElementById(id);
+  if (q.has('clean')) ui.hidden = true; else setTimeout(() => { ui.classList.add('on'); ui.inert = false; }, 2500);
+  if (!lp.gl) $('hint').textContent = '';
+  let lit = true, snow = lp.o.weather === 'snow';
+  $('snow').setAttribute('aria-pressed', snow);
+  $('lights').onclick = () => { lit = !lit; lit ? lp.ignite({ delay: 0 }) : lp.extinguish(); $('lights').setAttribute('aria-pressed', lit); };
+  $('snow').onclick = () => { snow = !snow; lp.setWeather(snow ? 'snow' : 'none'); $('snow').setAttribute('aria-pressed', snow); };
+  $('replay').onclick = () => { lp.destroy(); location.reload(); };
+</script>
+</body>
+</html>

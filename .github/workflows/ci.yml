@@ -1,0 +1,33 @@
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: cache the depth model
+        uses: actions/cache@v4
+        with: { path: ~/.cache/living-photo, key: depth-anything-v2-small-onnx }
+      - run: node --check skills/living-photo/template/living-photo.js && node --check skills/living-photo/scripts/verify.mjs
+      - name: skill and plugin metadata parse
+        run: |
+          uv run --quiet --with pyyaml python -c "import yaml; d = yaml.safe_load(open('skills/living-photo/SKILL.md').read().split('---')[1]); assert d['name'] == 'living-photo' and d['description']"
+          node -e "for (const f of ['.claude-plugin/plugin.json', '.claude-plugin/marketplace.json']) JSON.parse(require('fs').readFileSync(f))"
+      - name: build every example (bad input must fail cleanly)
+        run: |
+          for p in examples/photos/*.jpg; do uv run skills/living-photo/scripts/build.py "$p" -o "out/$(basename "$p" .jpg)"; done
+          ! uv run skills/living-photo/scripts/build.py README.md -o out/bad 2> err.txt && grep -q "cannot read" err.txt
+      - run: npm ci || npm i && npx playwright install --with-deps chromium
+      # CI runners have no GPU (software rendering): frame-cost numbers are reported, not judged
+      - name: verify (every example quickly, one in full)
+        run: |
+          for d in out/*/; do node skills/living-photo/scripts/verify.mjs "$d" --quick --ci || exit 1; done
+          node skills/living-photo/scripts/verify.mjs out/chain-bridge --ci
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: verify, path: out/*/verify/*.jpg }

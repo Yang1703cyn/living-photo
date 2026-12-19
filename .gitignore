@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+node_modules/
+*-living/
+verify/
+check.jpg
+.DS_Store
+out/
+err.txt

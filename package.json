@@ -1,0 +1,14 @@
+{
+  "name": "living-photo",
+  "private": true,
+  "description": "Turn one photo into a living 2.5D night scene. The player is skills/living-photo/template/living-photo.js.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build:example": "uv run skills/living-photo/scripts/build.py examples/photos/chain-bridge.jpg -o out/chain-bridge",
+    "verify:example": "node skills/living-photo/scripts/verify.mjs out/chain-bridge --quick --ci"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}
